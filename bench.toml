@@ -1,0 +1,169 @@
+runs_dir = "runs"
+reps = 2
+timeout_min = 45
+task = "prompts/task.md"
+
+[roles]
+build = "prompts/build.md"
+detail = "prompts/detail.md"
+finalize = "prompts/finalize.md"
+layout = "prompts/layout.md"
+details = "prompts/details.md"
+check = "prompts/check.md"
+polish = "prompts/polish.md"
+
+[models.haiku]
+provider = "claude"
+model = "claude-haiku-5-5"
+effort = "medium"
+
+[models.sonnet]
+provider = "claude"
+model = "claude-sonnet-5-5"
+effort = "medium"
+
+[models.opus]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+
+[models.haiku-high]
+provider = "claude"
+model = "claude-haiku-5-5"
+effort = "high"
+
+[models.haiku-low]
+provider = "claude"
+model = "claude-haiku-5-5"
+effort = "low"
+
+[models.sonnet-low]
+provider = "claude"
+model = "claude-sonnet-5-5"
+effort = "low"
+
+[models.opus-low]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "low"
+
+[models.gemini]
+provider = "agy"
+model = "gemini-4-hydrogen-medium"
+
+# Campagne 1
+[[configs]]
+steps = ["haiku"]
+group = 1
+[[configs]]
+steps = ["sonnet"]
+group = 1
+[[configs]]
+steps = ["opus"]
+group = 1
+[[configs]]
+steps = ["gemini"]
+group = 1
+[[configs]]
+steps = ["haiku", "sonnet", "opus"]
+group = 1
+# Variante B : gros œuvre, puis détails, puis finition
+[[configs]]
+steps = ["haiku", "sonnet", "opus"]
+roles = ["layout", "details", "finalize"]
+variant = "B"
+group = 1
+
+# Campagne 2
+[[configs]]
+steps = ["haiku", "sonnet"]
+group = 2
+[[configs]]
+steps = ["sonnet", "sonnet"]
+group = 2
+[[configs]]
+steps = ["sonnet", "opus"]
+group = 2
+[[configs]]
+steps = ["haiku", "opus"]
+group = 2
+[[configs]]
+steps = ["haiku", "opus"]
+roles = ["layout", "details"]
+variant = "B"
+group = 2
+
+# Campagne 3 : autres leviers, surtout l'effort de réflexion.
+# V = le modèle reçoit la liste des contrôles ratés (rien n'est appelé s'il n'y en a pas).
+[[configs]]
+steps = ["haiku-low"]
+group = 3
+[[configs]]
+steps = ["sonnet-low"]
+group = 3
+[[configs]]
+steps = ["opus-low"]
+group = 3
+[[configs]]
+steps = ["haiku-low", "haiku-low"]
+roles = ["build", "check"]
+variant = "V"
+group = 3
+[[configs]]
+steps = ["haiku-high"]
+group = 3
+
+# Campagne 4 : P = la deuxième étape ne s'occupe que de l'apparence.
+[[configs]]
+steps = ["haiku", "sonnet"]
+roles = ["build", "polish"]
+variant = "P"
+group = 4
+[[configs]]
+steps = ["haiku", "sonnet-low"]
+roles = ["build", "polish"]
+variant = "P"
+group = 4
+[[configs]]
+steps = ["haiku", "opus-low"]
+roles = ["build", "polish"]
+variant = "P"
+group = 4
+[[configs]]
+steps = ["sonnet", "sonnet"]
+roles = ["build", "polish"]
+variant = "P"
+group = 4
+
+# Prix publics en dollars par million de tokens, relevés le 2026-12-16
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+[prices.claude-haiku-5-5.long]   # requêtes de plus de 100 000 tokens
+input = 0.50
+output = 2.50
+cache_read = 0.05
+cache_write_5m = 0.625
+cache_write_1h = 1.00
+
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+
+[prices.gemini-4-hydrogen]
+input = 1.50
+output = 7.50
+cache_read = 0.075

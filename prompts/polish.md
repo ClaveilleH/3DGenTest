@@ -1,0 +1,2 @@
+# Your step
+`scene.py` already contains a complete version of this scene that passes the checks of the brief, written by someone else. Renders of it are in `previous/`. Your only job is to make it look clearly better: shapes, proportions, trim and small details of the cars, trees, furniture, shopfronts and facades, and materials. Do not break the checks: keep names, positions, sizes, required parts, instancing and budgets. Edit `scene.py` and leave the scene finished.

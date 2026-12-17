@@ -1,0 +1,79 @@
+# Étalonnage : un essai de Haiku sur le cahier des charges, à part de la campagne.
+runs_dir = "runs-calib2"
+reps = 1
+timeout_min = 45
+task = "prompts/task.md"
+
+[roles]
+build = "prompts/build.md"
+detail = "prompts/detail.md"
+finalize = "prompts/finalize.md"
+layout = "prompts/layout.md"
+details = "prompts/details.md"
+check = "prompts/check.md"
+
+[models.haiku]
+provider = "claude"
+model = "claude-haiku-5-5"
+effort = "medium"
+
+[models.sonnet]
+provider = "claude"
+model = "claude-sonnet-5-5"
+effort = "medium"
+
+[models.opus]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+
+[models.haiku-high]
+provider = "claude"
+model = "claude-haiku-5-5"
+effort = "high"
+
+[models.opus-low]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "low"
+
+[models.gemini]
+provider = "agy"
+model = "gemini-4-hydrogen-medium"
+
+[[configs]]
+steps = ["haiku"]
+group = 1
+
+# Prix publics en dollars par million de tokens, relevés le 2026-12-16
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+[prices.claude-haiku-5-5.long]   # requêtes de plus de 100 000 tokens
+input = 0.50
+output = 2.50
+cache_read = 0.05
+cache_write_5m = 0.625
+cache_write_1h = 1.00
+
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+
+[prices.gemini-4-hydrogen]
+input = 1.50
+output = 7.50
+cache_read = 0.075

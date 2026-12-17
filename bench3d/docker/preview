@@ -1,0 +1,11 @@
+#!/bin/sh
+# Rend /work/scene.py avec les caméras du banc et compte l'appel.
+echo "$(date +%s)" >> /log/previews
+rm -rf /work/previews
+if /opt/blender/blender -b --factory-startup -P /bench/render.py -- /work/scene.py /work/previews preview > /tmp/preview.log 2>&1
+then
+    grep -E '^(Warning|STATS)' /tmp/preview.log
+    echo "Images written:"; ls /work/previews/*.png
+else
+    echo "scene.py failed:"; grep -v '^$' /tmp/preview.log | tail -n 30; exit 1
+fi

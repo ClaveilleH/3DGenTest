@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banc 3D — résultats</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#191919;--mute:#666;--line:#ddd;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1c1c1c;--ink:#efefef;--mute:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+*{box-sizing:border-box}body{margin:0 auto;padding:1.5rem;max-width:1400px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui}
+h1{margin:0}h2{margin-top:2.5rem}.mute{color:var(--mute)}a{color:var(--s1)}
+button{font:inherit;padding:.35rem .9rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--s1);border-color:var(--s1);color:#fff}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:1rem 0}
+.scene header{display:flex;gap:1rem;align-items:center}.scene h3{margin:0;flex:1}
+.views{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.4rem;margin:.6rem 0}
+.views img{width:100%;border-radius:6px;cursor:zoom-in}
+.answer{margin:.6rem 0;padding:.6rem;border-left:4px solid var(--s1)}
+.rate span{margin-right:1.5rem;white-space:nowrap}.rate button{padding:.1rem .55rem;margin-left:.15rem}
+.rate button.on{background:var(--s2);border-color:var(--s2);color:#fff}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:.35rem .6rem;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}th{cursor:pointer;font-weight:600}
+svg text{fill:var(--ink);font-size:12px}svg .grid{stroke:var(--line)}svg circle{stroke:var(--card);stroke-width:2}
+.legend span{margin-right:1rem}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem}
+dialog{border:0;padding:0;background:transparent;max-width:96vw}dialog img{max-width:96vw;max-height:92vh}
+details{margin:.3rem 0}
+</style>
+</head>
+<body>
+<h1>Banc de génération 3D</h1>
+<p class="mute">__SUMMARY__</p>
+<p>Regarde et note les scènes <b>à l'aveugle</b>, puis révèle : une scène à la fois, ou tout d'un coup.
+Tes notes restent dans ce navigateur.</p>
+<p><button class="primary" id="all">Tout révéler et voir les résultats</button></p>
+<div id="results" hidden></div>
+<h2>Galerie</h2>
+__CARDS__
+<dialog id="zoom"><img alt="vue agrandie"></dialog>
+<script type="application/octet-stream" id="secret">__SECRET__</script>
+<script>
+"use strict";
+const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(document.getElementById("secret").textContent.trim()), c => c.charCodeAt(0))));
+const KEY = "bench3d-notes", notes = JSON.parse(localStorage.getItem(KEY) || "{}");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = (v, d = 1) => v == null ? "—" : v.toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = v => v == null ? "—" : Math.round(v * 100) + " %";
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+
+function answer(card) {
+  const s = S.scenes[card.dataset.code], box = card.querySelector(".answer");
+  const judge = s.judge ? `<br><span class="mute">Juge IA : ressemblance ${num(s.judge.resemblance)}/10, finition ${num(s.judge.finish)}/10. ${esc(s.judge.comment || "")}</span>` : "";
+  box.innerHTML = `<b>${esc(s.label)}</b> (essai ${s.rep}) · conformité ${pct(s.score)} · ${num(s.cost, 2)} $ · ${num(s.tokens / 1e6, 2)} M tokens · ${num(s.duration / 60)} min · ${num(s.triangles, 0)} triangles${judge}` +
+    (s.failed.length ? `<details><summary>${s.failed.length} contrôles ratés</summary>${s.failed.map(esc).join(" · ")}</details>` : "");
+  box.hidden = false;
+}
+
+document.querySelectorAll(".scene").forEach(card => {
+  const code = card.dataset.code;
+  card.querySelector(".reveal").onclick = () => answer(card);
+  const rate = card.querySelector(".rate");
+  [["resemblance", "Ressemblance"], ["finish", "Finition"]].forEach(([key, label]) => {
+    const span = document.createElement("span");
+    span.textContent = label + " ";
+    for (let v = 1; v <= 5; v++) {
+      const b = document.createElement("button");
+      b.textContent = v;
+      b.classList.toggle("on", notes[code]?.[key] === v);
+      b.onclick = () => {
+        (notes[code] ||= {})[key] = v;
+        localStorage.setItem(KEY, JSON.stringify(notes));
+        span.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.textContent === v));
+        if (!document.getElementById("results").hidden) showResults();
+      };
+      span.append(b);
+    }
+    rate.append(span);
+  });
+});
+
+const zoom = document.getElementById("zoom");
+document.querySelectorAll(".views img").forEach(i => i.onclick = () => { zoom.querySelector("img").src = i.src; zoom.showModal(); });
+zoom.onclick = () => zoom.close();
+
+function table(head, rows) {
+  return `<div class="table"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+const family = label => label.includes("(V)") ? 2 : label.includes(">") ? 1 : 0;
+const NAMES = ["Modèle seul", "Enchaînement", "Avec vérificateur"];
+
+function scatter(title, key, format, top) {
+  const pts = S.rows.filter(r => r.cost != null && r[key] != null && !r.partial_brief);
+  if (!pts.length) return "";
+  const W = 900, H = 340, L = 60, R = 170, T = 10, B = 40;
+  const maxX = Math.max(...pts.map(p => p.cost)) * 1.05 || 1;
+  const lo = Math.min(...pts.map(p => p[key])), floor = Math.max(0, lo - (top - lo) * .2 - top * .02);
+  const x = v => L + v / maxX * (W - L - R), y = v => T + (top - v) / (top - floor || 1) * (H - T - B);
+  let out = `<h3>${title}</h3><div class="legend">${NAMES.map((n, i) => `<span><span class="dot" style="background:var(--s${i + 1})"></span>${n}</span>`).join("")}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = floor + (top - floor) * i / 4, c = maxX * i / 4;
+    out += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${format(v)}</text><text x="${x(c)}" y="${H - 20}" text-anchor="middle">${num(c, 2)} $</text>`;
+  }
+  out += `<text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">coût moyen par scène (équivalent API)</text>`;
+  let lastY = -20;
+  [...pts].sort((a, b) => b[key] - a[key]).forEach(p => {
+    const ty = Math.max(y(p[key]) + 4, lastY + 13); lastY = ty;
+    out += `<circle cx="${x(p.cost)}" cy="${y(p[key])}" r="6" fill="var(--s${family(p.label) + 1})"><title>${esc(p.label)} : ${format(p[key])}, ${num(p.cost, 2)} $</title></circle><text x="${x(p.cost) + 9}" y="${ty}">${esc(p.label)}</text>`;
+  });
+  return out + "</svg>";
+}
+
+function showResults() {
+  const mine = {};
+  Object.entries(notes).forEach(([code, n]) => {
+    const s = S.scenes[code];
+    if (s) { const m = mine[s.label] ||= {resemblance: [], finish: []}; if (n.resemblance) m.resemblance.push(n.resemblance); if (n.finish) m.finish.push(n.finish); }
+  });
+  const rows = [...S.rows].sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || (a.cost ?? 1e9) - (b.cost ?? 1e9));
+  const box = document.getElementById("results");
+  box.innerHTML = "<h2>Résultats</h2><p class='mute'>Avec un ou deux essais par configuration, un écart de moins de 10 à 15 points de conformité, ou d'un point sur les notes, peut être du hasard. ★ : aucune autre configuration complète n'est à la fois moins chère et plus conforme (l'apparence n'est pas prise en compte). Clique sur un titre de colonne pour trier.</p>" +
+    table(["Configuration", "Réussites", "Conformité", "Gros œuvre", "Détails", "Juge IA ressembl. /10", "Juge IA finition /10", "Tes notes ressembl. /5", "Tes notes finition /5", "Coût $", "M tokens", "Min", "Aperçus", "Échecs $", "Pannes $"],
+      rows.map(r => [(r.efficient ? "★ " : "") + esc(r.label), `${r.success}/${r.finished}`, pct(r.total), pct(r.layout), pct(r.detail), num(r.judge_resemblance), num(r.judge_finish), num(mean(mine[r.label]?.resemblance || [])), num(mean(mine[r.label]?.finish || [])), num(r.cost, 2), num(r.tokens == null ? null : r.tokens / 1e6, 2), num(r.duration == null ? null : r.duration / 60), num(r.previews), num(r.failed_cost, 2), num(r.wasted, 2)])) +
+    scatter("Qualité visuelle (juge IA) selon le coût", "judge_finish", v => num(v), 10) +
+    scatter("Conformité au cahier des charges selon le coût", "total", pct, 1) +
+    "<h2>Ce qu'apporte chaque étape ajoutée</h2><p class='mute'>Différence avec l'étape précédente du même enchaînement.</p>" +
+    table(["Enchaînement (dernière étape)", "Essais", "Conformité gagnée (points)", "Coût ajouté $", "Script conservé"], S.steps.map(s => [esc(s.label), s.runs, num(s.score_gain == null ? null : s.score_gain * 100), num(s.added_cost, 2), pct(s.retained)])) +
+    (S.best_of.length ? "<h2>Faire deux essais et garder le meilleur</h2><p class='mute'>Le meilleur est choisi par le vérificateur automatique, sans coût en tokens ; on paie les deux essais.</p>" +
+      table(["Configuration", "Un essai : conformité", "Un essai : $", "Meilleur des N : conformité", "N essais : $"], S.best_of.map(b => [`${esc(b.label)} (N=${b.n})`, pct(b.single_score), num(b.single_cost, 2), pct(b.score), num(b.cost, 2)])) : "") +
+    "<h2>Où partent les tokens</h2><p class='mute'>Moyenne par scène, en milliers. La réflexion est comprise dans la sortie.</p>" +
+    table(["Configuration", "Entrée", "Sortie", "dont réflexion", "Cache lu", "Cache écrit"], S.tokens.map(t => [esc(t.label), num(t.input / 1e3, 0), num(t.output / 1e3, 0), num(t.thinking / 1e3, 0), num(t.cache_read / 1e3, 0), num((t.cache_write_5m + t.cache_write_1h) / 1e3, 0)])) +
+    document.getElementById("conclusions").innerHTML;
+  box.hidden = false;
+  box.querySelectorAll("th").forEach(th => th.onclick = () => {
+    const body = th.closest("table").tBodies[0], i = th.cellIndex, dir = th.dataset.dir === "1" ? -1 : 1;
+    th.dataset.dir = dir;
+    const value = tr => { const t = tr.cells[i].textContent.replace(/\s/g, "").replace(",", "."); const n = parseFloat(t); return isNaN(n) ? t : n; };
+    [...body.rows].sort((a, b) => (value(a) > value(b) ? 1 : value(a) < value(b) ? -1 : 0) * dir).forEach(r => body.append(r));
+  });
+}
+document.getElementById("all").onclick = () => { showResults(); document.querySelectorAll(".scene").forEach(answer); };
+</script>
+<template id="conclusions">__CONCLUSIONS__</template>
+</body>
+</html>

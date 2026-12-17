@@ -1,0 +1,1 @@
+Write a Python script for Blender 4.5, saved as `scene.py` in the current directory, that builds a red cube 2 m wide resting on a grey ground plane at the origin. Do not add cameras or lights. Run the command `preview` once, look at one of the images in `previews/`, then stop. You have at most {minutes} minutes.
