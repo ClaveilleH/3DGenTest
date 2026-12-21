@@ -35,7 +35,7 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
-<h1>La même rue, modélisée par quatre modèles</h1>
+<h1>La même rue, modélisée par quatre modèles, dont Opus 5.6 à deux niveaux d'effort</h1>
 <div class="bar">
   <label>À gauche<select id="a"></select></label>
   <button id="swap" type="button">Inverser</button>
@@ -52,14 +52,14 @@ a{color:var(--accent)}
   <thead><tr><th>Modèle</th><th>Conformité</th><th>Triangles</th><th>Matériaux</th><th>Fichier GLB</th><th>Sources</th></tr></thead>
   <tbody id="rows"></tbody>
 </table></div>
-<p class="note">Les quatre scripts sont rendus par le banc avec les mêmes caméras et la même lumière. La conformité vient de ses contrôles automatiques, pas d'un avis sur la beauté du rendu. Un seul essai par modèle.</p>
+<p class="note">Les cinq scripts sont rendus par le banc avec les mêmes caméras et la même lumière. La conformité vient de ses contrôles automatiques, pas d'un avis sur la beauté du rendu. Un seul essai par ligne. « Moyen » et « max » désignent l'effort de réflexion demandé à Opus 5.6.</p>
 <script>
-const MODELS = /*DATA*/[{"dir": "opus-5.6", "name": "Opus 5.6", "score": 1.0, "triangles": 192588, "materials": 39, "bytes": 8952120}, {"dir": "astra", "name": "Astra 6.3", "score": 1.0, "triangles": 180510, "materials": 40, "bytes": 6788144}, {"dir": "sol", "name": "Sol", "score": 1.0, "triangles": 183958, "materials": 33, "bytes": 4740100}, {"dir": "neon", "name": "Neon", "score": 1.0, "triangles": 133756, "materials": 37, "bytes": 1740172}]/*END*/;
+const MODELS = /*DATA*/[{"dir": "opus-5.6", "name": "Opus 5.6 moyen", "score": 1.0, "triangles": 192588, "materials": 39, "bytes": 8952120}, {"dir": "opus-5.6-max", "name": "Opus 5.6 max", "score": 1.0, "triangles": 197282, "materials": 39, "bytes": 6949344}, {"dir": "astra", "name": "Astra 6.3", "score": 1.0, "triangles": 180510, "materials": 40, "bytes": 6788144}, {"dir": "sol", "name": "Sol", "score": 1.0, "triangles": 183958, "materials": 33, "bytes": 4740100}, {"dir": "neon", "name": "Neon", "score": 1.0, "triangles": 133756, "materials": 37, "bytes": 1740172}]/*END*/;
 const VIEWS = [["1_start","Début de rue"],["2_end","Fin de rue"],["3_sidewalk","Trottoir"],["4_aerial","Vue aérienne"],["5_shopfront","Boutique"]];
 const $ = id => document.getElementById(id);
 let view = VIEWS[0];
 for (const s of ["a", "b"]) for (const m of MODELS) $(s).add(new Option(m.name, m.dir));
-$("a").value = "opus-5.6"; $("b").value = "astra";
+$("a").value = "opus-5.6-max"; $("b").value = "astra";
 function show(side, img, tag) {
   const m = MODELS.find(m => m.dir === $(side).value);
   $(img).src = `${m.dir}/vues/${view[0]}.jpg`;
