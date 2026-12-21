@@ -1,0 +1,51 @@
+runs_dir = "runs-astra-max"
+reps = 1
+timeout_min = 45
+task = "prompts/task.md"
+
+[roles]
+build = "prompts/build.md"
+detail = "prompts/detail.md"
+finalize = "prompts/finalize.md"
+layout = "prompts/layout.md"
+details = "prompts/details.md"
+check = "prompts/check.md"
+polish = "prompts/polish.md"
+
+# Génération externe via codex-duo exec -m gpt-6.3-astra -e max.
+# Le banc ne fournit pas d’adaptateur Codex natif.
+[models.astra-max]
+provider = "codex"
+model = "gpt-6.3-astra"
+effort = "max"
+
+[[configs]]
+steps = ["astra-max"]
+
+# Prix publics en dollars par million de tokens, relevés le 2026-12-16
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+[prices.claude-haiku-5-5.long]   # requêtes de plus de 100 000 tokens
+input = 0.50
+output = 2.50
+cache_read = 0.05
+cache_write_5m = 0.625
+cache_write_1h = 1.00
+
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write_5m = 5.00
+cache_write_1h = 8.00
